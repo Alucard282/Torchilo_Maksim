@@ -1,0 +1,105 @@
+
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace WindowsFormsBank
+{
+    public partial class Form1 : Form
+    {
+        const double BANKTHREEMONTH = 11.50;    //3 месяца
+        const double BANKSIXMONTH = 11.75;    //6 месяцев
+        const double BANKYEAR = 12.50;    //год
+        public Form1()
+        {
+            InitializeComponent();
+        }
+        /// <summary>
+        /// Обработчик события на простой клик по расчетной кнопке
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void buttonCalc_Click(object sender, EventArgs e)
+        {
+            //Блок объявления локальных велчин
+            double summa, percentBank, bonusInDay, bonusInPeriod, bonusMonth;
+            int period;
+            int countMonths;
+            string temp;
+
+            //Блок ввода даннных
+
+            //Валидация ввода сумма
+            temp = this.textBoxSumma.Text;      //Элемент в окне - поле ввода
+            summa = Convert.ToDouble(temp);
+            if (summa<0)
+            {
+                MessageBox.Show("Вы ввели отрицательную сумму. Повторите еще раз", "Ошибка ввода",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+             }
+
+            //Получить срок из ComboBox
+            temp = this.comboBoxPeriod.SelectedItem.ToString();
+            period = Convert.ToInt32(temp);
+            
+            //Выбор банковского % в засимости от срока
+            percentBank = 0;
+            switch (period)
+            {
+                case 91: percentBank = BANKTHREEMONTH; break;
+                case 181: percentBank = BANKSIXMONTH; break;
+                case 365: percentBank = BANKYEAR; break;
+            }
+
+            //Console.WriteLine("Ваш назначенный банковский % = {0:N2}", percentBank);
+            this.textBoxResult.Text = "Ваш назначенный банковский % = " + percentBank.ToString() + Environment.NewLine;
+
+            //Расчетный блок
+            countMonths = period / 30;  //Кол-во месяцев строка
+            bonusInPeriod = 0;          //Общий доход за весь период
+            for (int month = 1; month <= countMonths; month++)
+            {
+                bonusMonth = percentBank / 100 / 12 * summa;     //Надбавка за один месяц
+                summa = summa + bonusMonth;            //Увеличивающаяся сумма на счету
+                bonusInPeriod += bonusMonth;
+                //Console.WriteLine($"Ваш ежемесячный доход в {month} месяц = " + bonusMonth.ToString("N2") + " в рублях"); //На экран
+                this.textBoxResult.Text += $"Ваш ежемесячный доход в {month} месяц = " + bonusMonth.ToString("N2") + " в рублях" + Environment.NewLine;
+                //Console.WriteLine($"Ваша сумма на счету в {month} месяц = " + summa.ToString("N2") + " в рублях");//На экран
+                this.textBoxResult.Text += $"Ваша сумма на счету в {month} месяц = " + summa.ToString("N2") + " в рублях" + Environment.NewLine;
+            }
+
+            //Результат
+            this.textBoxResult.Text += Environment.NewLine + $"****Итоговые расчеты****" + Environment.NewLine;
+            this.textBoxResult.Text += $"Ваша общая банковская надбавка за весь период = {bonusInPeriod:N2} в рублях" + Environment.NewLine;
+            this.textBoxResult.Text += $"Ваша сумма на счету в конце периода вклада = {summa:N2} в рублях" + Environment.NewLine;
+            //Console.WriteLine($"Ваша общая банковская надбавка за весь период = {bonusInPeriod:N2} в рублях");
+            //Console.WriteLine($"Ваша сумма на счету в конце периода вклада = {summa:N2} в рублях");
+        }
+
+        private void buttonExit_Click(object sender, EventArgs e)
+        {
+            this.Close();   
+        }
+
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Вы действительно хотите закрыть приложение?", 
+                "Подтверждение выхода", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                e.Cancel = false;        //Разрешить закрыть окно
+            }
+            else 
+            { 
+                e.Cancel = true;
+            }  
+        }
+    }
+}
