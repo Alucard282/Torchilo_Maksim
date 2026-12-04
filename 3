@@ -1,0 +1,28 @@
+private void Scrine_button_Click(object sender, EventArgs e)
+{
+    using (SaveFileDialog saveDialog = new SaveFileDialog())
+    {
+        saveDialog.Filter = "PNG изображение (*.png)|*.png|JPEG изображение (*.jpg)|*.jpg";
+        saveDialog.FileName = "screenshot.png";
+
+        if (saveDialog.ShowDialog() == DialogResult.OK)
+        {
+            // Даём окну выбора файла полностью закрыться, чтобы оно не попало в кадр
+            this.Refresh();
+            System.Threading.Thread.Sleep(200);
+
+            // Создаём картинку по размерам окна программы
+            using (Bitmap bitmap = new Bitmap(this.Width, this.Height))
+            {
+                using (Graphics g = Graphics.FromImage(bitmap))
+                {
+                    // Копируем с экрана именно ту область, где находится окно программы (this.Location)
+                    g.CopyFromScreen(this.Location, Point.Empty, this.Size);
+                }
+
+                bitmap.Save(saveDialog.FileName, ImageFormat.Png);
+                MessageBox.Show("Снимок сохранён!");
+            }
+        }
+    }
+}
