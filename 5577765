@@ -1,0 +1,164 @@
+using System;
+using System.Globalization;
+using System.Windows.Forms;
+
+namespace WindowsFormsGoroscop
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        // Вывод текущей даты в полном и сокращенном виде при запуске
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            DateTime dtCurrent = DateTime.Now;
+            label2.Text = $"{dtCurrent.ToLongDateString()} ({dtCurrent.ToShortDateString()})";
+        }
+
+        // Кнопка "Выход" (привяжите к событию Click кнопки Выход)
+        private void button1_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+
+        // Кнопка "Рассчитать" (привяжите к событию Click кнопки Рассчитать)
+        private void button2_Click(object sender, EventArgs e)
+        {
+            DateTime dtBirth = dateTimePicker1.Value.Date;
+            DateTime dtCurrent = DateTime.Today;
+
+            if (dtBirth > dtCurrent)
+            {
+                MessageBox.Show("Дата рождения не может быть в будущем!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // 1. День недели рождения
+            string dayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(dtBirth.DayOfWeek);
+            dayOfWeek = char.ToUpper(dayOfWeek[0]) + dayOfWeek.Substring(1);
+
+            // 2. Високосность года
+            string leapText = DateTime.IsLeapYear(dtBirth.Year) ? "Високосный" : "Не високосный";
+
+            // 3. Всего прожито дней
+            int totalDays = (dtCurrent - dtBirth).Days;
+
+            // 4. Сравнение дат (до следующего или от предыдущего ДР)
+            string birthdayComparison;
+            int birthDay = (dtBirth.Month == 2 && dtBirth.Day == 29 && !DateTime.IsLeapYear(dtCurrent.Year)) ? 28 : dtBirth.Day;
+            DateTime birthdayThisYear = new DateTime(dtCurrent.Year, dtBirth.Month, birthDay);
+
+            if (birthdayThisYear == dtCurrent)
+            {
+                birthdayComparison = "Сегодня ваш День рождения! Поздравляем!";
+            }
+            else if (birthdayThisYear > dtCurrent)
+            {
+                int daysLeft = (birthdayThisYear - dtCurrent).Days;
+                birthdayComparison = $"До следующего дня рождения осталось дней: {daysLeft}";
+            }
+            else
+            {
+                int daysPassed = (dtCurrent - birthdayThisYear).Days;
+                birthdayComparison = $"С прошедшего дня рождения прошло дней: {daysPassed}";
+            }
+
+            // 5. Полных лет, оставшихся месяцев и дней
+            int years = dtCurrent.Year - dtBirth.Year;
+            int months = dtCurrent.Month - dtBirth.Month;
+            int days = dtCurrent.Day - dtBirth.Day;
+
+            if (days < 0)
+            {
+                months--;
+                DateTime prevMonth = dtCurrent.AddMonths(-1);
+                days += DateTime.DaysInMonth(prevMonth.Year, prevMonth.Month);
+            }
+            if (months < 0)
+            {
+                years--;
+                months += 12;
+            }
+
+            // 6. Знак Зодиака и описание
+            string zodiacName = GetZodiacSign(dtBirth, out string zodiacDescription);
+
+            // Вывод результата (замените label4 на имя вашего Label в таблице)
+            label4.Text = $"День недели рождения: {dayOfWeek}\n" +
+                          $"Год рождения ({dtBirth.Year}): {leapText}\n" +
+                          $"Всего прожито дней: {totalDays}\n" +
+                          $"{birthdayComparison}\n" +
+                          $"Возраст: {years} лет, {months} мес., {days} дн.\n\n" +
+                          $"Знак Зодиака: {zodiacName}\n" +
+                          $"Характеристика: {zodiacDescription}";
+        }
+
+        private string GetZodiacSign(DateTime date, out string description)
+        {
+            int d = date.Day;
+            int m = date.Month;
+
+            if ((m == 3 && d >= 21) || (m == 4 && d <= 20))
+            {
+                description = "Энергичный, решительный, прирожденный лидер.";
+                return "Овен";
+            }
+            if ((m == 4 && d >= 21) || (m == 5 && d <= 21))
+            {
+                description = "Надежный, терпеливый, ценит комфорт и стабильность.";
+                return "Телец";
+            }
+            if ((m == 5 && d >= 22) || (m == 6 && d <= 21))
+            {
+                description = "Общительный, любознательный, легко адаптируется.";
+                return "Близнецы";
+            }
+            if ((m == 6 && d >= 22) || (m == 7 && d <= 22))
+            {
+                description = "Чувствительный, заботливый, обладает развитой интуицией.";
+                return "Рак";
+            }
+            if ((m == 7 && d >= 23) || (m == 8 && d <= 21))
+            {
+                description = "Харизматичный, великодушный, любит быть в центре внимания.";
+                return "Лев";
+            }
+            if ((m == 8 && d >= 22) || (m == 9 && d <= 23))
+            {
+                description = "Внимательный к деталям, практичный, трудолюбивый.";
+                return "Дева";
+            }
+            if ((m == 9 && d >= 24) || (m == 10 && d <= 23))
+            {
+                description = "Дипломатичный, стремится к гармонии и справедливости.";
+                return "Весы";
+            }
+            if ((m == 10 && d >= 24) || (m == 11 && d <= 22))
+            {
+                description = "Страстный, проницательный, обладает сильной волей.";
+                return "Скорпион";
+            }
+            if ((m == 11 && d >= 23) || (m == 12 && d <= 22))
+            {
+                description = "Оптимистичный, свободолюбивый, любит приключения.";
+                return "Стрелец";
+            }
+            if ((m == 12 && d >= 23) || (m == 1 && d <= 20))
+            {
+                description = "Целеустремленный, дисциплинированный, ответственный.";
+                return "Козерог";
+            }
+            if ((m == 1 && d >= 21) || (m == 2 && d <= 19))
+            {
+                description = "Оригинальный, независимый, гуманный изобретатель.";
+                return "Водолей";
+            }
+
+            description = "Мечтательный, творческий, чуткий и отзывчивый.";
+            return "Рыбы";
+        }
+    }
+}
