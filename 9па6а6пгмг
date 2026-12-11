@@ -1,0 +1,76 @@
+// Подключите в самом верху файла, если еще не подключено:
+// using System.Windows.Forms.DataVisualization.Charting;
+// using System.IO;
+
+private void DrawBiorhythms()
+{
+    DateTime dtBirth = dateTimePicker1.Value.Date;
+    DateTime startDate = DateTime.Today;
+    DateTime endDate = startDate.AddDays(7); // По умолчанию неделя
+
+    // Определяем период расчета по RadioButton
+    if (radioButton1.Checked) // Месяц
+    {
+        endDate = startDate.AddDays(30);
+    }
+    else if (radioButton2.Checked) // Неделя
+    {
+        endDate = startDate.AddDays(7);
+    }
+    else if (radioButton3.Checked) // Период до выбранной даты
+    {
+        endDate = dateTimePicker2.Value.Date;
+        if (endDate < startDate)
+        {
+            MessageBox.Show("Конечная дата периода не может быть меньше текущей!", "Внимание");
+            return;
+        }
+    }
+
+    // Очищаем старые точки на графике
+    chart1.Series[0].Points.Clear(); // Физический (23 дня)
+    chart1.Series[1].Points.Clear(); // Эмоциональный (28 дней)
+    chart1.Series[2].Points.Clear(); // Интеллектуальный (33 дня)
+
+    // Задаем понятные названия для легенды и тип линии (плавная кривая)
+    chart1.Series[0].Name = "Физический (23 дн.)";
+    chart1.Series[1].Name = "Эмоциональный (28 дн.)";
+    chart1.Series[2].Name = "Интеллектуальный (33 дн.)";
+
+    for (int i = 0; i < 3; i++)
+    {
+        chart1.Series[i].ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Spline;
+        chart1.Series[i].BorderWidth = 3;
+    }
+
+    // Включаем/выключаем видимость линий в зависимости от CheckBox характеристик
+    chart1.Series[0].Enabled = checkBox4.Checked; // Физ. форма
+    chart1.Series[1].Enabled = checkBox3.Checked; // Настроение (Эмоциональный)
+    chart1.Series[2].Enabled = checkBox5.Checked; // Сон / Интеллектуальный
+
+    // Настройка Легенды и 3D режима
+    chart1.Legends[0].Enabled = checkBox1.Checked;
+    chart1.ChartAreas[0].Area3DStyle.Enable3D = checkBox2.Checked;
+
+    // Настройка оси Y (синусоида принимает значения от -1 до 1 или в процентах от -100 до 100)
+    chart1.ChartAreas[0].AxisY.Minimum = -100;
+    chart1.ChartAreas[0].AxisY.Maximum = 100;
+
+    // Расчет точек по формулам со слайда: sin(2 * pi * K / цикл)
+    for (DateTime date = startDate; date <= endDate; date = date.AddDays(1))
+    {
+        // K — количество дней между датой рождения и рассчитываемой датой
+        double K = (date - dtBirth).TotalDays;
+
+        // Умножаем на 100, чтобы получить значения в процентах (-100% ... +100%)
+        double fiz = Math.Sin(2 * Math.PI * K / 23.0) * 100;
+        double emo = Math.Sin(2 * Math.PI * K / 28.0) * 100;
+        double intel = Math.Sin(2 * Math.PI * K / 33.0) * 100;
+
+        string dateLabel = date.ToString("dd.MM");
+
+        chart1.Series[0].Points.AddXY(dateLabel, Math.Round(fiz, 1));
+        chart1.Series[1].Points.AddXY(dateLabel, Math.Round(emo, 1));
+        chart1.Series[2].Points.AddXY(dateLabel, Math.Round(intel, 1));
+    }
+}
