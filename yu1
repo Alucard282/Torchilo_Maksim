@@ -1,0 +1,13 @@
+private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+{
+    if (comboBox1.SelectedItem.ToString() == "Инженерный")
+    {
+        tableLayoutPanel2.Visible = true;  // Замените на имя вашей правой панели
+        this.Width = 560;                  // Полная ширина формы (посмотрите в свойствах Form1 -> Size -> Width)
+    }
+    else
+    {
+        tableLayoutPanel2.Visible = false;
+        this.Width = 340;                  // Ширина только левой части
+    }
+}
