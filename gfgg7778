@@ -1,0 +1,103 @@
+// Вызовите это в конструкторе Form1() после InitializeComponent();
+// comboBoxMode.SelectedIndex = 0; 
+
+// 1. Расширение и сужение формы через ComboBox
+private void comboBoxMode_SelectedIndexChanged(object sender, EventArgs e)
+{
+    if (comboBoxMode.SelectedItem.ToString() == "Инженерный")
+    {
+        this.Width = 480; // Ширина с инженерными кнопками (подставьте свою)
+    }
+    else
+    {
+        this.Width = 300; // Ширина обычного калькулятора (подставьте свою)
+    }
+}
+
+// 2. Общий обработчик инженерных кнопок через sender
+private void MathButton_Click(object sender, EventArgs e)
+{
+    if (!(sender is Button btn))
+        return;
+
+    // Кнопка числа Пи не требует ввода числа заранее
+    if (btn.Text == "π")
+    {
+        textBox1.Text = Math.PI.ToString();
+        isNewNumber = true;
+        return;
+    }
+
+    if (!double.TryParse(textBox1.Text, out double x))
+        return;
+
+    double result = 0;
+    bool isError = false;
+
+    switch (btn.Text)
+    {
+        // --- На оценку «Удовлетворительно» (в радианах) ---
+        case "sin":
+            result = Math.Sin(x);
+            break;
+        case "cos":
+            result = Math.Cos(x);
+            break;
+        case "tg":
+            result = Math.Tan(x);
+            break;
+
+        // --- На оценку «Хорошо» (с проверкой аргумента) ---
+        case "lg":
+            if (x <= 0) isError = true;
+            else result = Math.Log10(x);
+            break;
+        case "ln":
+            if (x <= 0) isError = true;
+            else result = Math.Log(x);
+            break;
+        case "e^x":
+            result = Math.Exp(x);
+            break;
+        case "√x":
+            if (x < 0) isError = true;
+            else result = Math.Sqrt(x);
+            break;
+
+        // --- На оценку «Отлично» ---
+        case "n!":
+            // Факториал только для целых неотрицательных чисел (до 170, чтобы не переполнить double)
+            if (x < 0 || x % 1 != 0 || x > 170)
+            {
+                isError = true;
+            }
+            else
+            {
+                result = Factorial((int)x);
+            }
+            break;
+
+        // Дополнительные кнопки по желанию
+        case "x²":
+            result = Math.Pow(x, 2);
+            break;
+        case "1/x":
+            if (x == 0) isError = true;
+            else result = 1.0 / x;
+            break;
+    }
+
+    textBox1.Text = isError ? "Ошибка" : result.ToString();
+    isNewNumber = true;
+}
+
+// Вспомогательный метод для вычисления факториала
+private double Factorial(int n)
+{
+    double res = 1;
+    for (int i = 2; i <= n; i++)
+    {
+        res *= i;
+    }
+    return res;
+}
